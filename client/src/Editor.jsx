@@ -1,6 +1,6 @@
 import { exampleSetup } from 'prosemirror-example-setup';
 import 'prosemirror-menu/style/menu.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
 import { EditorState } from 'prosemirror-state';
@@ -11,6 +11,7 @@ import 'prosemirror-view/style/prosemirror.css'; // Basic ProseMirror styles
 
 export default function Editor() {
   const editorRef = useRef(null);
+  const [ping, setPing] = useState(0);
 
   useEffect(() => {
     // 1. Initialize the local Yjs CRDT Document
@@ -22,6 +23,24 @@ export default function Editor() {
       name: 'collab-document', // The room name
       document: ydoc,
     });
+
+    // --- TELEMETRY PIPELINE ---
+
+    // 1. Listen for the bounced ping from our backend
+    provider.on('stateless', ({ payload }) => {
+      const data = JSON.parse(payload);
+      if (data.type === 'ping') {
+        const latency = Date.now() - data.time;
+        setPing(latency); // Update React UI with the calculated RTT
+      }
+    });
+
+    // 2. Send a ping every 2 seconds
+    const pingInterval = setInterval(() => {
+      if (provider.status === 'connected') {
+        provider.sendStateless(JSON.stringify({ type: 'ping', time: Date.now() }));
+      }
+    }, 2000);
 
     // 3. Define the specific "type" of data we are syncing (an XML Fragment for rich text)
     const type = ydoc.getXmlFragment('prosemirror');
@@ -44,6 +63,7 @@ export default function Editor() {
 
     // Cleanup when component unmounts
     return () => {
+      clearInterval(pingInterval);
       view.destroy();
       provider.destroy();
       ydoc.destroy();
@@ -52,10 +72,18 @@ export default function Editor() {
 
   return (
     <div className="editor-container">
-      <div className="editor-toolbar">
+      <div className="editor-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>Antigravity Docs</h2>
+        
+        {/* PREMIUM PING INDICATOR */}
+        <div className="ping-indicator">
+          <span className={`ping-dot ${ping < 50 ? 'good' : ping < 150 ? 'okay' : 'bad'}`}></span>
+          <span>{ping}ms</span>
+        </div>
+        
       </div>
-      <div ref={editorRef} className="editor-canvas"></div>
+      <div ref={editorRef} className="editor-canvas" />
     </div>
   );
+
 }

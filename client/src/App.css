@@ -104,3 +104,27 @@ body {
   border-radius: 4px;
   font-weight: 600;
 }
+/* Premium Ping Indicator */
+.ping-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.8);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid var(--border-color);
+  color: #94a3b8;
+}
+
+.ping-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.ping-dot.good { background-color: #22c55e; color: #22c55e; }
+.ping-dot.okay { background-color: #eab308; color: #eab308; }
+.ping-dot.bad { background-color: #ef4444; color: #ef4444; }

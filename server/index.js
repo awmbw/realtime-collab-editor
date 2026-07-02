@@ -41,7 +41,11 @@ const server = new Server({
   async onConnect(data) {
     console.log(`Client connected to document: ${data.documentName}`);
   },
-
+   // When the server receives a stateless message (like a ping), 
+  // it immediately bounces the exact same payload back to the client.
+  async onStateless({ payload, documentName, connection }) {
+    connection.sendStateless(payload);
+  },
   extensions: [
     new Database({
       // Called when a client connects and needs the document.
