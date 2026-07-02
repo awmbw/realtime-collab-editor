@@ -90,3 +90,12 @@ Exactly right! This is a critical software engineering principle called **Test I
 1. **No pollution:** Tests should never touch production data. If our tests wrote to `documents.db`, they would corrupt real user documents.
 2. **Speed:** In-memory databases are orders of magnitude faster than disk-based ones because they skip all file I/O. Our test suite runs in milliseconds instead of seconds.
 3. **Reproducibility:** Every test run starts with a completely clean, empty database. This guarantees that Test A's leftover data can never cause Test B to fail. In Big Tech, this is called a "hermetic" test environment.
+
+### Q12: CI/CD Job Parallelism
+**Question:** In our `ci.yml`, we defined two jobs: `test-server` and `lint-client`. Do they run sequentially or in parallel? Why is parallel better?
+**User's Answer:** i dont know what these two jobs are so i have no idea how they run.
+**Correct Explanation:** 
+A **job** in GitHub Actions is an independent unit of work that runs on its own fresh virtual machine (a brand-new Ubuntu server spun up in the cloud just for you). By default, jobs with no dependencies between them run **in parallel** — at the exact same time on separate machines.
+- `test-server`: Spins up Machine A, installs our server dependencies, and runs `npm test` (Jest).
+- `lint-client`: Spins up Machine B simultaneously, installs our client dependencies, and runs ESLint to check for code quality issues.
+**Why parallel is better:** If each job takes 30 seconds, running them sequentially takes 60 seconds total. Running them in parallel takes only 30 seconds. At Big Tech scale with hundreds of tests, this saves hours of developer waiting time every single day.

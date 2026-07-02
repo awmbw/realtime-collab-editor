@@ -28,3 +28,8 @@ This document tracks the technical challenges, bugs, and architectural roadblock
 **Problem:** The editor's formatting menu (Bold, Italics, etc.) looked squished, vertical, and broken.
 **Cause:** We imported the `exampleSetup` plugin to create the menu HTML, but we forgot to import its corresponding CSS file! The browser rendered the raw HTML buttons without any styling.
 **Solution:** We need to import `prosemirror-menu/style/menu.css` in our Editor component.
+
+### Hurdle 6: No GitHub Remote Repository
+**Problem:** `git push origin master` failed with `fatal: 'origin' does not appear to be a git repository`.
+**Cause:** We initialized a local Git repository with `git init`, but never created a remote repository on GitHub or linked it. Git has no idea where to push the code.
+**Solution:** Create a new repository on GitHub.com, then add it as a remote using `git remote add origin <url>`.
