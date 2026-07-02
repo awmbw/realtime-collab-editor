@@ -1,0 +1,55 @@
+name: CI Pipeline
+
+# Run this pipeline on every push and pull request to main
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-server:
+    name: Server Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out our code from the repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Install server dependencies
+      - name: Install server dependencies
+        run: npm install
+        working-directory: ./server
+
+      # Step 4: Run Jest tests
+      - name: Run server tests
+        run: npm test
+        working-directory: ./server
+
+  lint-client:
+    name: Client Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install client dependencies
+        run: npm install
+        working-directory: ./client
+
+      - name: Run ESLint
+        run: npx eslint src/
+        working-directory: ./client
